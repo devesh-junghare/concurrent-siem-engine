@@ -98,37 +98,6 @@ src/main/java/siem/
   Main.java                wiring + lifecycle
 ```
 
-## Resume bullets
-
-- Designed and built a **multithreaded SIEM engine in Java** implementing a
-  producer-consumer pipeline (`BlockingQueue` + `ExecutorService`) capable of
-  ingesting and parsing security logs concurrently across a configurable
-  worker pool.
-- Implemented a **custom deterministic finite automaton** for real-time
-  multi-stage attack detection (brute-force → lateral movement), using
-  fine-grained per-entity locking to keep detection latency low under
-  concurrent load.
-- Built a **bounded, self-evicting sliding-window** in-memory store
-  (`ConcurrentHashMap` + `ConcurrentLinkedDeque`) to keep memory usage flat
-  under continuous high-throughput log ingestion.
-- Built a **live ANSI console dashboard** surfacing throughput, heap usage,
-  and per-entity threat state without pausing the underlying pipeline.
-
-## Interview talking points to prepare
-
-1. **Why BlockingQueue instead of a plain List + lock?** Backpressure:
-   producers block/park cheaply instead of busy-waiting or growing memory
-   unbounded if consumers fall behind.
-2. **Why per-user locks instead of one global lock on the RulesEngine?**
-   Throughput — contention is limited to events about the *same* user, so
-   the engine scales roughly linearly with distinct entities rather than
-   total event volume.
-3. **Why is the DFA "deterministic"?** For any (state, event) pair there is
-   exactly one resulting state — no ambiguity, which is what makes it
-   auditable and easy to reason about/unit test compared to ad-hoc if/else
-   heuristics scattered through the codebase.
-4. **What would you change for a real production SIEM?** Persist events to
-   a durable log (Kafka), replace the in-memory sliding window with a
    time-series store, externalize the JSON parsing to a battle-tested
    library, and add rule configuration (YAML/DSL) instead of hardcoded
    thresholds.
